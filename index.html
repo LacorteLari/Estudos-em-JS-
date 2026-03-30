@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashbord de Enchente</title>
+</head>
+<body>
+    <h1> Dashbord de Enchente</h1>
+    <div>
+        <h3> tempo Real (websochet): <span id= "ws-data">Aguardando...</span></h3>
+    </div>
+
+    <hr> 
+    <div>
+        <h3> histórico (HTTP):</h3>
+        <button onclick="buscarhistorico()"> Consultar log via HTTP</button>
+ <pre id="http-data">Aguardando...</pre>
+    </div>
+    <script>
+         // 1. conexão websocket
+    const socket = new WebSocket("ws://localhost:3000");
+
+    socket.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+
+        if (data.tipo === "ALERTA") {
+
+            const texto = document.getElementById("ws-data");
+
+            //  muda cor
+            texto.style.color = "red";
+
+            // atualiza texto
+            texto.innerText = data.valor + 
+                " metros (Atualizado às: " + data.timestamp + ")";
+
+            //  alerta
+            alert(" PERIGO! Nível da água alto!");
+        }
+    };
+
+        // lógica HTTP
+        async function buscarhistorico() {
+            const response = await fetch('http://localhost:3000/historico');
+            const data = await response.json();
+            document.getElementById('http-data').innerText = JSON.stringify(data, null,2);
+        }
+    </script>
+</body>
+</html>
